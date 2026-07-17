@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gauss Toplamı — Merdiveni Tırman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #1C2541;
+    --navy-deep: #12182f;
+    --navy-card: #232f52;
+    --navy-card-2: #2b3a63;
+    --teal: #0b7ca0;
+    --teal-bright: #14a3cf;
+    --purple: #522d80;
+    --purple-bright: #7048ab;
+    --gold: #f4b942;
+    --coral: #e4572e;
+    --cream: #f3efe6;
+    --muted: #93a0c4;
+    --line: rgba(243,239,230,0.12);
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(82,45,128,0.35), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(11,124,160,0.30), transparent 50%),
+      var(--navy);
+    color:var(--cream);
+    font-family:'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:48px 20px 64px;
+  }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    text-align:center;
+    margin-bottom:38px;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--teal-bright);
+    font-weight:700;
+    background:rgba(11,124,160,0.12);
+    border:1px solid rgba(11,124,160,0.35);
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:18px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(32px, 5.5vw, 52px);
+    line-height:1.05;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{
+    font-style:italic;
+    font-weight:600;
+    background:linear-gradient(90deg, var(--teal-bright), var(--gold));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:16px;
+    max-width:520px;
+    margin:0 auto;
+    line-height:1.55;
+  }
+
+  /* ---------- STAIRCASE (signature element) ---------- */
+  .stair-stage{
+    margin:34px auto 0;
+    max-width:640px;
+    background:linear-gradient(180deg, var(--navy-card) 0%, var(--navy-card-2) 100%);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:22px 22px 16px;
+    position:relative;
+    overflow:hidden;
+  }
+  .stair-label{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--muted);
+    font-weight:700;
+    margin-bottom:14px;
+    display:flex;
+    justify-content:space-between;
+  }
+  .stair-label span.n-badge{
+    color:var(--cream);
+    background:var(--purple);
+    padding:2px 10px;
+    border-radius:8px;
+    font-size:12px;
+  }
+  #stairSvg{
+    width:100%;
+    height:150px;
+    display:block;
+  }
+  .stair-caption{
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+    margin-top:6px;
+    min-height:18px;
+  }
+  .stair-teaser{
+    max-width:520px;
+    margin:22px auto 0;
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+    padding:10px 16px;
+    border:1px dashed var(--line);
+    border-radius:12px;
+  }
+
+  /* ---------- PROGRESS ---------- */
+  .progress-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    margin:28px 0 6px;
+    flex-wrap:wrap;
+  }
+  .dot{
+    width:26px;height:26px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;
+    font-weight:700;
+    background:var(--navy-card);
+    border:1.5px solid var(--line);
+    color:var(--muted);
+    transition:all .25s ease;
+  }
+  .dot.done{ background:var(--gold); border-color:var(--gold); color:var(--navy-deep); }
+  .dot.wrong{ background:var(--coral); border-color:var(--coral); color:var(--cream); }
+  .dot.current{ border-color:var(--teal-bright); color:var(--cream); box-shadow:0 0 0 4px rgba(20,163,207,0.18); }
+
+  .score-line{
+    text-align:center;
+    color:var(--muted);
+    font-size:13.5px;
+    margin-bottom:26px;
+  }
+  .score-line b{ color:var(--gold); }
+
+  /* ---------- GAME CARD ---------- */
+  .card{
+    background:linear-gradient(180deg, var(--navy-card), var(--navy-card-2));
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:38px 34px 32px;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+
+  .difficulty-tag{
+    display:inline-block;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:4px 11px;
+    border-radius:999px;
+    margin-bottom:16px;
+  }
+  .difficulty-tag.easy{ background:rgba(11,124,160,0.18); color:var(--teal-bright); border:1px solid rgba(11,124,160,0.4);}
+  .difficulty-tag.mid{ background:rgba(244,185,66,0.15); color:var(--gold); border:1px solid rgba(244,185,66,0.4);}
+  .difficulty-tag.hard{ background:rgba(228,87,46,0.15); color:#ff9c7a; border:1px solid rgba(228,87,46,0.4);}
+
+  .question{
+    font-family:'Fraunces', serif;
+    font-size:clamp(22px, 3.6vw, 30px);
+    font-weight:600;
+    line-height:1.35;
+    margin:0 0 6px;
+  }
+  .question .num{
+    color:var(--gold);
+    font-weight:700;
+  }
+  .question-sub{
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:24px;
+  }
+
+  .answer-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  input#answerInput{
+    flex:1 1 200px;
+    background:var(--navy-deep);
+    border:1.5px solid var(--line);
+    color:var(--cream);
+    font-family:'Inter', sans-serif;
+    font-size:20px;
+    font-weight:700;
+    padding:14px 16px;
+    border-radius:12px;
+    outline:none;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  input#answerInput:focus{
+    border-color:var(--teal-bright);
+    box-shadow:0 0 0 4px rgba(20,163,207,0.18);
+  }
+  input#answerInput::placeholder{ color:var(--muted); font-weight:500; }
+
+  button{
+    font-family:'Inter', sans-serif;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-primary{
+    background:linear-gradient(90deg, var(--teal), var(--purple));
+    color:#fff;
+    font-weight:700;
+    font-size:16px;
+    padding:14px 26px;
+    border-radius:12px;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .btn-primary:hover{ filter:brightness(1.1); transform:translateY(-1px); }
+  .btn-primary:active{ transform:translateY(0px); }
+
+  .helper-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:16px;
+  }
+  .hint-link{
+    background:none;
+    color:var(--muted);
+    font-size:13px;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    padding:4px 0;
+  }
+  .hint-link:hover{ color:var(--teal-bright); }
+
+  /* feedback banner (inline, appears after answering) */
+  .feedback{
+    margin-top:20px;
+    border-radius:14px;
+    padding:16px 18px;
+    display:none;
+    animation:slideIn .3s ease;
+  }
+  @keyframes slideIn{ from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:translateY(0);} }
+  .feedback.correct{
+    display:block;
+    background:rgba(244,185,66,0.12);
+    border:1px solid rgba(244,185,66,0.4);
+  }
+  .feedback.wrong{
+    display:block;
+    background:rgba(228,87,46,0.12);
+    border:1px solid rgba(228,87,46,0.4);
+  }
+  .feedback-title{
+    font-weight:800;
+    font-size:15.5px;
+    margin-bottom:6px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .feedback-body{
+    font-size:14px;
+    color:var(--cream);
+    line-height:1.55;
+    opacity:0.92;
+  }
+  .feedback-formula{
+    display:inline-block;
+    margin-top:10px;
+    background:var(--navy-deep);
+    border:1px solid var(--line);
+    padding:8px 12px;
+    border-radius:8px;
+    font-weight:700;
+    font-size:14px;
+    color:var(--teal-bright);
+  }
+  .solution-steps{
+    margin:14px 0 0;
+    padding-left:20px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .solution-steps li{
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--cream);
+    opacity:0.95;
+  }
+  .solution-steps li b{
+    color:var(--gold);
+    font-weight:800;
+  }
+  .solution-steps li .mono{
+    font-family:'Inter', monospace;
+    background:var(--navy-deep);
+    border:1px solid var(--line);
+    padding:1px 7px;
+    border-radius:6px;
+    color:var(--teal-bright);
+    font-weight:700;
+  }
+
+  .solution-steps{
+    list-style:none;
+    margin:14px 0 0;
+    padding:0;
+    display:none;
+    counter-reset:step;
+  }
+  .solution-steps li{
+    counter-increment:step;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    font-size:13.5px;
+    line-height:1.5;
+    color:var(--cream);
+    opacity:0.95;
+    padding:9px 0;
+    border-top:1px solid var(--line);
+  }
+  .solution-steps li:first-child{ border-top:none; }
+  .solution-steps li::before{
+    content:counter(step);
+    flex:0 0 auto;
+    width:20px; height:20px;
+    border-radius:50%;
+    background:var(--teal);
+    color:#fff;
+    font-size:11px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:1px;
+  }
+  .solution-steps li b{ color:var(--gold); }
+  .solution-steps li code{
+    background:var(--navy-deep);
+    border:1px solid var(--line);
+    padding:1px 6px;
+    border-radius:5px;
+    font-weight:700;
+    color:var(--teal-bright);
+    font-family:'Inter', sans-serif;
+  }
+
+  .next-btn{
+    margin-top:16px;
+    background:var(--navy-deep);
+    color:var(--cream);
+    border:1.5px solid var(--teal-bright);
+    font-weight:700;
+    font-size:14.5px;
+    padding:10px 20px;
+    border-radius:10px;
+    display:none;
+  }
+  .next-btn:hover{ background:var(--teal); }
+
+  /* ---------- END SCREEN ---------- */
+  .end-screen{ display:none; text-align:center; }
+  .end-screen .trophy{ font-size:56px; margin-bottom:6px; }
+  .end-screen h2{
+    font-family:'Fraunces', serif;
+    font-size:clamp(26px, 4vw, 36px);
+    margin:0 0 8px;
+  }
+  .end-screen p.result-line{
+    color:var(--muted);
+    font-size:15.5px;
+    margin-bottom:22px;
+  }
+  .end-screen p.result-line b{ color:var(--gold); font-size:20px; }
+
+  .cta-box{
+    margin-top:28px;
+    padding:24px;
+    border-radius:18px;
+    background:linear-gradient(135deg, rgba(82,45,128,0.35), rgba(11,124,160,0.25));
+    border:1px solid rgba(11,124,160,0.4);
+  }
+  .cta-box p{
+    font-size:14.5px;
+    color:var(--cream);
+    line-height:1.6;
+    margin:0 0 16px;
+  }
+  .cta-btn{
+    display:inline-block;
+    background:linear-gradient(90deg, var(--gold), #ffd37a);
+    color:var(--navy-deep);
+    font-weight:800;
+    font-size:15.5px;
+    padding:14px 28px;
+    border-radius:12px;
+    text-decoration:none;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .cta-btn:hover{ filter:brightness(1.06); transform:translateY(-1px); }
+
+  .restart-btn{
+    margin-top:18px;
+    background:none;
+    color:var(--muted);
+    font-size:13.5px;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .restart-btn:hover{ color:var(--teal-bright); }
+
+  /* confetti */
+  .confetti-piece{
+    position:fixed;
+    top:-10px;
+    width:8px; height:14px;
+    opacity:0.9;
+    border-radius:2px;
+    z-index:999;
+    animation:fall linear forwards;
+    pointer-events:none;
+  }
+  @keyframes fall{
+    to{ transform:translateY(105vh) rotate(540deg); opacity:0.4; }
+  }
+
+  footer.foot{
+    text-align:center;
+    margin-top:36px;
+    color:var(--muted);
+    font-size:12.5px;
+  }
+
+  @media (max-width:520px){
+    .card{ padding:26px 20px 24px; }
+    .stair-stage{ padding:16px 14px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">🧮 Esra Hoca ile Mini Alıştırmalar</div>
+    <h1>Gauss Toplamı <em>Merdiveni</em></h1>
+    <p class="subtitle">Küçük Gauss'un sınıfta öğretmenini şaşırttığı hilesini keşfet: 1'den n'e kadar sayıları toplamak için hiç tek tek saymana gerek yok.</p>
+
+    <div class="stair-stage" id="stairStage" style="display:none;">
+      <div class="stair-label">Şu anki basamak sayısı <span class="n-badge" id="nBadge">n = —</span></div>
+      <svg id="stairSvg" viewBox="0 0 640 150" preserveAspectRatio="none"></svg>
+      <div class="stair-caption" id="stairCaption">Her çift, aynı toplamı verir — bu yüzden formül işe yarar.</div>
+    </div>
+    <p class="stair-teaser" id="stairTeaser">🔒 Merdiven görseli, ipucu istediğinde ya da bir soruyu yanlış yaptığında ortaya çıkacak.</p>
+  </header>
+
+  <div id="gameArea">
+    <div class="progress-row" id="progressRow"></div>
+    <div class="score-line" id="scoreLine">Skor: <b>0</b> / 10</div>
+
+    <div class="card">
+      <span class="difficulty-tag easy" id="diffTag">Kolay</span>
+      <p class="question" id="questionText">1'den <span class="num">10</span>'a kadar olan sayıların toplamı kaçtır?</p>
+      <p class="question-sub">İpucu: n(n+1)/2 formülünü kullan.</p>
+
+      <div class="answer-row">
+        <input type="number" id="answerInput" placeholder="Cevabını yaz…" autocomplete="off">
+        <button class="btn-primary" id="submitBtn">Kontrol Et</button>
+      </div>
+
+      <div class="helper-row">
+        <button class="hint-link" id="hintBtn">Formülü hatırlamak ister misin? 💡</button>
+      </div>
+
+      <div class="feedback" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div class="feedback-body" id="feedbackBody"></div>
+        <ol class="solution-steps" id="solutionSteps" style="display:none;"></ol>
+        <div class="feedback-formula" id="feedbackFormula" style="display:none;"></div>
+      </div>
+
+      <button class="next-btn" id="nextBtn">Sıradaki Soru →</button>
+    </div>
+  </div>
+
+  <div class="end-screen" id="endScreen">
+    <div class="trophy" id="trophyEmoji">🏆</div>
+    <h2 id="endTitle">Tebrikler, Gauss Ustası!</h2>
+    <p class="result-line">Toplam skorun: <b id="finalScore">0 / 10</b></p>
+
+    <div class="cta-box">
+      <p>Tebrikler! Matematiği sevdiğini biliyorum. Yeni nesil soruları 5 saniyede çözmek için Esra Hoca ile özel derslere başlamak istersen DM'den ulaş!</p>
+      <a href="https://www.instagram.com/matematikhocasiesra?igsh=b2QydGNmb3V2dzR5" class="cta-btn" id="dmBtn" target="_blank" rel="noopener noreferrer">📩 Esra Hoca'ya DM Gönder</a>
+    </div>
+
+    <br>
+    <button class="restart-btn" id="restartBtn">Tekrar oyna</button>
+  </div>
+
+  <footer class="foot">Gauss Toplamı Alıştırması · n(n+1)/2 formülünü eğlenerek öğren</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const TOTAL_QUESTIONS = 10;
+  const state = {
+    questionIndex: 0,
+    score: 0,
+    currentN: 0,
+    answered: false,
+    results: [], // 'done' | 'wrong'
+    usedNumbers: []
+  };
+
+  const els = {
+    progressRow: document.getElementById('progressRow'),
+    scoreLine: document.getElementById('scoreLine'),
+    diffTag: document.getElementById('diffTag'),
+    questionText: document.getElementById('questionText'),
+    answerInput: document.getElementById('answerInput'),
+    submitBtn: document.getElementById('submitBtn'),
+    hintBtn: document.getElementById('hintBtn'),
+    feedbackBox: document.getElementById('feedbackBox'),
+    feedbackTitle: document.getElementById('feedbackTitle'),
+    feedbackBody: document.getElementById('feedbackBody'),
+    feedbackFormula: document.getElementById('feedbackFormula'),
+    solutionSteps: document.getElementById('solutionSteps'),
+    solutionSteps: document.getElementById('solutionSteps'),
+    nextBtn: document.getElementById('nextBtn'),
+    gameArea: document.getElementById('gameArea'),
+    endScreen: document.getElementById('endScreen'),
+    finalScore: document.getElementById('finalScore'),
+    endTitle: document.getElementById('endTitle'),
+    trophyEmoji: document.getElementById('trophyEmoji'),
+    restartBtn: document.getElementById('restartBtn'),
+    nBadge: document.getElementById('nBadge'),
+    stairSvg: document.getElementById('stairSvg'),
+    stairCaption: document.getElementById('stairCaption'),
+    stairStage: document.getElementById('stairStage'),
+    stairTeaser: document.getElementById('stairTeaser')
+  };
+
+  // ---------- difficulty ranges across 10 questions ----------
+  function rangeForIndex(i){
+    // i is 0-based
+    if(i < 2) return [4, 12];
+    if(i < 4) return [8, 20];
+    if(i < 6) return [15, 30];
+    if(i < 8) return [20, 40];
+    return [30, 55];
+  }
+  function tagForIndex(i){
+    if(i < 4) return {label:'Kolay', cls:'easy'};
+    if(i < 7) return {label:'Orta', cls:'mid'};
+    return {label:'Zor', cls:'hard'};
+  }
+
+  function randInt(min, max){
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function pickUniqueN(min, max){
+    // try to find a value in range not used yet; expand range if the pool runs out
+    let tries = 0;
+    let n;
+    do{
+      n = randInt(min, max);
+      tries++;
+    } while(state.usedNumbers.indexOf(n) !== -1 && tries < 40);
+
+    if(state.usedNumbers.indexOf(n) !== -1){
+      // range exhausted (very unlikely) — widen search across 1..60
+      for(let candidate = min; candidate <= 60; candidate++){
+        if(state.usedNumbers.indexOf(candidate) === -1){ n = candidate; break; }
+      }
+    }
+    state.usedNumbers.push(n);
+    return n;
+  }
+
+  function buildProgressDots(){
+    els.progressRow.innerHTML = '';
+    for(let i=0; i<TOTAL_QUESTIONS; i++){
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.id = 'dot-' + i;
+      d.textContent = (i+1);
+      els.progressRow.appendChild(d);
+    }
+  }
+
+  function refreshDots(){
+    for(let i=0; i<TOTAL_QUESTIONS; i++){
+      const d = document.getElementById('dot-' + i);
+      d.className = 'dot';
+      if(state.results[i] === 'done') d.classList.add('done');
+      else if(state.results[i] === 'wrong') d.classList.add('wrong');
+      if(i === state.questionIndex && !state.answered) d.classList.add('current');
+    }
+  }
+
+  function updateScoreLine(){
+    els.scoreLine.innerHTML = 'Skor: <b>' + state.score + '</b> / ' + TOTAL_QUESTIONS;
+  }
+
+  // ---------- staircase visual (signature element) ----------
+  function drawStaircase(n, pairMode){
+    const svg = els.stairSvg;
+    svg.innerHTML = '';
+    const ns = "http://www.w3.org/2000/svg";
+    const W = 640, H = 150;
+    const padding = 6;
+    const barCount = Math.min(n, 24); // cap visual bars for readability
+    const step = n / barCount;
+    const gap = 3;
+    const barW = (W - padding*2) / barCount - gap;
+    const maxVal = n;
+
+    for(let i=0; i<barCount; i++){
+      const val = Math.round((i+1) * step);
+      const h = (val / maxVal) * (H - 30);
+      const x = padding + i * ((W - padding*2) / barCount);
+      const y = H - h - 10;
+
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', x);
+      rect.setAttribute('y', y);
+      rect.setAttribute('width', Math.max(barW, 2));
+      rect.setAttribute('height', h);
+      rect.setAttribute('rx', 2);
+
+      let fill = 'url(#gradBar)';
+      if(pairMode){
+        const pairIdx = (i < barCount/2) ? i : barCount - 1 - i;
+        const hue = pairIdx % 2 === 0 ? '#0b7ca0' : '#522d80';
+        fill = hue;
+      }
+      rect.setAttribute('fill', fill);
+      rect.setAttribute('opacity', '0.92');
+      svg.appendChild(rect);
+    }
+
+    // gradient def
+    const defs = document.createElementNS(ns, 'defs');
+    defs.innerHTML = '<linearGradient id="gradBar" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0%" stop-color="#0b7ca0"/>' +
+      '<stop offset="100%" stop-color="#f4b942"/>' +
+      '</linearGradient>';
+    svg.insertBefore(defs, svg.firstChild);
+  }
+
+  function updateStairStage(n){
+    els.nBadge.textContent = 'n = ' + n;
+    drawStaircase(n, false);
+    els.stairCaption.textContent = '1, 2, 3 … ' + n + ' basamaklı bir merdiven düşün.';
+  }
+
+  function showPairAnimation(n){
+    els.stairStage.style.display = 'block';
+    els.stairTeaser.style.display = 'none';
+    drawStaircase(n, true);
+    const half = n % 2 === 0 ? n/2 : (n-1)/2 + 0.5;
+    els.stairCaption.textContent =
+      (n % 2 === 0)
+      ? ('İlk sayıyla son sayıyı eşleştir: 1+' + n + ', 2+' + (n-1) + ' … Her çift = ' + (n+1) + '. Toplam ' + (n/2) + ' çift var.')
+      : ('Sayıları eşleştir: 1+' + n + ', 2+' + (n-1) + ' … Ortadaki sayı tek kalır ama mantık aynı çalışır.');
+  }
+
+  function renderSolutionSteps(n){
+    const correct = n * (n+1) / 2;
+    const pairs = Math.floor(n / 2);
+    const isOdd = n % 2 !== 0;
+    const middle = isOdd ? (n+1)/2 : null;
+
+    const steps = [];
+
+    steps.push('Sayıları uçlarından eşleştir: en küçükle en büyüğü, sonra ikinciyle sondan ikinciyi… <span class="mono">1 + ' + n + '</span>, <span class="mono">2 + ' + (n-1) + '</span>, <span class="mono">3 + ' + (n-2) + '</span> …');
+
+    steps.push('Her çiftin toplamı hep aynı çıkar: <b>' + (n+1) + '</b>. Yani <span class="mono">1 + ' + n + ' = ' + (n+1) + '</span>, <span class="mono">2 + ' + (n-1) + ' = ' + (n+1) + '</span> — hepsi eşit.');
+
+    if(isOdd){
+      steps.push('n = ' + n + ' tek sayı olduğu için ortada eşi olmayan bir sayı kalır: <b>' + middle + '</b>. Onu bir kenara ayırıp geri kalanları eşleştiriyoruz.');
+      steps.push('Kalan sayılarla <b>' + pairs + '</b> çift oluşur, her biri <span class="mono">' + (n+1) + '</span> değerinde: <span class="mono">' + pairs + ' × ' + (n+1) + ' = ' + (pairs*(n+1)) + '</span>.');
+      steps.push('Ortada kalan <b>' + middle + '</b> sayısını da eklersin: <span class="mono">' + (pairs*(n+1)) + ' + ' + middle + ' = ' + correct + '</span>.');
+    } else {
+      steps.push('n = ' + n + ' çift sayı olduğu için tam <b>' + pairs + '</b> çift oluşur (hiç sayı dışarıda kalmaz).');
+      steps.push('Çift sayısını çift değeriyle çarp: <span class="mono">' + pairs + ' × ' + (n+1) + ' = ' + correct + '</span>.');
+    }
+
+    steps.push('Bu işlemin kısayolu formüldür: <span class="mono">n(n+1)/2 = ' + n + ' × ' + (n+1) + ' ÷ 2 = ' + correct + '</span>. Doğru cevap: <b>' + correct + '</b>.');
+
+    els.solutionSteps.innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+    els.solutionSteps.style.display = 'flex';
+  }
+
+  // ---------- question flow ----------
+  function newQuestion(){
+    state.answered = false;
+    const idx = state.questionIndex;
+    const [min, max] = rangeForIndex(idx);
+    const n = pickUniqueN(min, max);
+    state.currentN = n;
+
+    const tag = tagForIndex(idx);
+    els.diffTag.textContent = tag.label + ' · Soru ' + (idx+1) + '/' + TOTAL_QUESTIONS;
+    els.diffTag.className = 'difficulty-tag ' + tag.cls;
+
+    els.questionText.innerHTML = '1\'den <span class="num">' + n + '</span>\'e kadar olan sayıların toplamı kaçtır?';
+    els.answerInput.value = '';
+    els.answerInput.disabled = false;
+    els.submitBtn.disabled = false;
+    els.feedbackBox.className = 'feedback';
+    els.feedbackBox.style.removeProperty('display');
+    els.solutionSteps.style.display = 'none';
+    els.solutionSteps.innerHTML = '';
+    els.nextBtn.style.display = 'none';
+    els.hintBtn.style.display = 'inline-block';
+
+    els.stairStage.style.display = 'none';
+    els.stairTeaser.style.display = 'block';
+    updateStairStage(n); // pre-renders (hidden) so it's ready the instant it's revealed
+    refreshDots();
+    els.answerInput.focus();
+  }
+
+  function correctAnswer(n){
+    return n * (n+1) / 2;
+  }
+
+  function checkAnswer(){
+    if(state.answered) return;
+    const val = els.answerInput.value.trim();
+    if(val === ''){
+      els.answerInput.focus();
+      els.answerInput.style.borderColor = 'var(--coral)';
+      setTimeout(()=>{ els.answerInput.style.borderColor = ''; }, 600);
+      return;
+    }
+    const userVal = parseInt(val, 10);
+    const n = state.currentN;
+    const correct = correctAnswer(n);
+    const isCorrect = userVal === correct;
+
+    state.answered = true;
+    els.answerInput.disabled = true;
+    els.submitBtn.disabled = true;
+    els.hintBtn.style.display = 'none';
+
+    if(isCorrect){
+      state.score++;
+      state.results[state.questionIndex] = 'done';
+      els.feedbackBox.className = 'feedback correct';
+      els.feedbackBox.style.removeProperty('display');
+      els.feedbackTitle.innerHTML = '🎉 Harika! Doğru cevap.';
+      els.feedbackBody.textContent = 'n(n+1)/2 = ' + n + '×' + (n+1) + ' / 2 = ' + correct + '. Gauss gurur duyardı!';
+      els.feedbackFormula.style.display = 'none';
+      launchConfetti();
+    } else {
+      state.results[state.questionIndex] = 'wrong';
+      els.feedbackBox.className = 'feedback wrong';
+      els.feedbackBox.style.removeProperty('display');
+      els.feedbackTitle.innerHTML = '🤔 Bu sefer olmadı, ama çözüm yolunu birlikte görelim.';
+      els.feedbackBody.textContent = 'Sen ' + (isNaN(userVal) ? '(boş/geçersiz)' : userVal) + ' yazdın. Doğrusu ' + correct + '. İşte adım adım nasıl bulunduğu:';
+      els.feedbackFormula.style.display = 'none';
+      renderSolutionSteps(n);
+      showPairAnimation(n);
+    }
+
+    refreshDots();
+    updateScoreLine();
+    els.nextBtn.style.display = 'inline-block';
+    els.nextBtn.textContent = (state.questionIndex === TOTAL_QUESTIONS - 1) ? 'Sonucu Gör →' : 'Sıradaki Soru →';
+    els.nextBtn.focus();
+  }
+
+  function nextQuestion(){
+    state.questionIndex++;
+    if(state.questionIndex >= TOTAL_QUESTIONS){
+      showEndScreen();
+    } else {
+      newQuestion();
+    }
+  }
+
+  function showHint(){
+    els.feedbackBox.className = 'feedback wrong';
+    els.feedbackBox.style.removeProperty('display');
+    els.feedbackTitle.innerHTML = '💡 Formül nereden geliyor?';
+    els.feedbackBody.textContent = 'Sayıları uçlarından eşleştir: en küçükle en büyüğü (1 ve n), sonra ikinciyle sondan ikinciyi (2 ve n-1)… Her çiftin toplamı hep aynı: (n+1). Toplam n/2 tane çift olduğu için sonuç n × (n+1) ÷ 2 olur.';
+    els.feedbackFormula.style.display = 'inline-block';
+    els.feedbackFormula.textContent = 'Toplam = n(n+1) / 2';
+    showPairAnimation(state.currentN);
+  }
+
+  function showEndScreen(){
+    els.gameArea.style.display = 'none';
+    els.endScreen.style.display = 'block';
+    els.finalScore.textContent = state.score + ' / ' + TOTAL_QUESTIONS;
+
+    let title, trophy;
+    if(state.score >= 9){ title = 'Mükemmel, Gauss Ustası! 🌟'; trophy = '🏆'; }
+    else if(state.score >= 7){ title = 'Çok İyi Gidiyorsun! 👏'; trophy = '🥈'; }
+    else if(state.score >= 4){ title = 'İyi Başlangıç, Devam Et! 💪'; trophy = '🥉'; }
+    else { title = 'Formül Neredeyse Elinde! 📐'; trophy = '✨'; }
+
+    els.endTitle.textContent = title;
+    els.trophyEmoji.textContent = trophy;
+
+    if(state.score >= 7) launchConfetti(60);
+  }
+
+  function restartGame(){
+    state.questionIndex = 0;
+    state.score = 0;
+    state.answered = false;
+    state.results = [];
+    state.usedNumbers = [];
+    els.endScreen.style.display = 'none';
+    els.gameArea.style.display = 'block';
+    buildProgressDots();
+    updateScoreLine();
+    newQuestion();
+  }
+
+  // ---------- confetti ----------
+  function launchConfetti(count){
+    count = count || 36;
+    const colors = ['#0b7ca0', '#522d80', '#f4b942', '#f3efe6'];
+    for(let i=0; i<count; i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random()*100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+      piece.style.animationDuration = (1.6 + Math.random()*1.4) + 's';
+      piece.style.animationDelay = (Math.random()*0.3) + 's';
+      document.body.appendChild(piece);
+      setTimeout(()=> piece.remove(), 3200);
+    }
+  }
+
+  // ---------- events ----------
+  els.submitBtn.addEventListener('click', checkAnswer);
+  els.answerInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter') checkAnswer();
+  });
+  els.hintBtn.addEventListener('click', showHint);
+  els.nextBtn.addEventListener('click', nextQuestion);
+  els.restartBtn.addEventListener('click', restartGame);
+
+  // init
+  buildProgressDots();
+  updateScoreLine();
+  newQuestion();
+
+})();
+</script>
+
+</body>
+</html>
